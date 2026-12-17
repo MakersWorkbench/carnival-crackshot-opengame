@@ -42,8 +42,16 @@ export function gallerySound() {
             ambience.volume(ambienceVolume * duck);
             if (listener) ambience.listen(listener.x, listener.z);
         }
-        if (context.state === "suspended") context.resume().catch(()=>{});
+        if (context.state === "suspended" && !held) context.resume().catch(()=>{});
         if (musicOn) startMusic();
+    }
+    // The OpenGame page's mute and pause hold every sound (all of it runs through this context); no click may undo that.
+    let held = false;
+    function hold(on) {
+        held = on;
+        if (!context) return;
+        if (on) context.suspend().catch(()=>{});
+        else if (context.state === "suspended") context.resume().catch(()=>{});
     }
     function envelope(source, time, level, decay) {
         const gain = context.createGain();
@@ -293,7 +301,7 @@ export function gallerySound() {
         w.fifth.frequency.setTargetAtTime(base*1.5, t, .2);
     }
     return {
-        unlock, fire, water, dartImpact, bounce, celebrate,
+        unlock, hold, fire, water, dartImpact, bounce, celebrate,
         sfx: booth.play,
         // Lower the music while a round is in play so shots and pings stay clear.
         musicDuck(playing) {

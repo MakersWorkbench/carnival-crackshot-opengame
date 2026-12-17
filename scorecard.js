@@ -3,6 +3,9 @@
 //   [{ type: "head", text } | { type: "row", label, value, tag?, me? }]
 import { BOARD_SIZE, GAMES, boardPlace, formats, personalRows, shownGames, sumStats, totals } from "./stats.mjs";
 import { BOOTHS, LEVELS, LEVEL_NAMES, STUFFIE_BY_ID, levelText } from "./prizes.mjs";
+import { OG_BOARDS } from "./og-boards.mjs";
+// The OpenGame build has boards for only some booths; list just those on the shared boards there.
+const boardGames = () => import.meta.env?.VITE_RELEASE_PREVIEW === "1" ? OG_BOARDS : shownGames();
 
 const head = text => ({ type: "head", text });
 const row = (label, value, extra = {}) => ({ type: "row", label, value: String(value), ...extra });
@@ -137,7 +140,7 @@ export function hallRows(board, me, records) {
         if (!board.noOverall) rows.push(head("Overall · lifetime points"));
         if (!board.noOverall && !board.overall.length) rows.push(row("No one has played yet", "Be the first!"));
         board.overall.slice(0, 10).forEach((p, i) => rows.push(row("#" + (i + 1) + "  " + p.handle, pts(p.points) + " pts · " + pts(p.tickets) + " 🎟", { me: p.handle.toLowerCase() === me.toLowerCase() })));
-        for (const game of shownGames()) {
+        for (const game of boardGames()) {
             rows.push(head(GAMES[game].name));
             const top = (board.games[game]?.top || []).slice(0, 3);
             if (!top.length) rows.push(row("—", "no scores yet", { dim: true }));
@@ -154,7 +157,7 @@ export function hallRows(board, me, records) {
 
 /** Compact data for the 3D board texture: each game's top three. */
 export function boardPanels(board) {
-    return shownGames().map(id => ({
+    return boardGames().map(id => ({
         id, name: GAMES[id].name,
         top: (board?.games?.[id]?.top || []).slice(0, 3).map(e => ({ handle: e.handle, text: pts(e.score) }))
     }));

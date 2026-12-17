@@ -781,6 +781,7 @@ export function mountBooth(app,controller) {
     const settingsKeys=ui.getElementById("settings-keys");
     let activeKeyRows=null;
     const scores=createScoreboard();
+    scores.bindHost?.(audio);
     // How-to-play cards. The welcome card opens the midway; each booth's card starts its round on OK.
     const briefings={
         welcome:{title:"Carnival Crackshot",tagline:"Games of skill on the midway. Win yourself a prize!",ok:"OK · Open the midway",

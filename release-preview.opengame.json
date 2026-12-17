@@ -39,13 +39,6 @@
       "max": 1500
     },
     {
-      "key": "milk",
-      "order": "desc",
-      "label": "Spilled Milk high score",
-      "min": 0,
-      "max": 20000
-    },
-    {
       "key": "basket",
       "order": "desc",
       "label": "Basket Case high score",
@@ -65,13 +58,6 @@
       "label": "Bottle Wrangler high score",
       "min": 0,
       "max": 15000
-    },
-    {
-      "key": "fish",
-      "order": "desc",
-      "label": "Something's Fishy high score",
-      "min": 0,
-      "max": 10000
     },
     {
       "key": "critter",
@@ -134,28 +120,21 @@
       "order": "desc",
       "label": "Bombs Away high score",
       "min": 0,
-      "max": 250
+      "max": 6300
     },
     {
       "key": "frogbog",
       "order": "desc",
       "label": "Frog Bog high score",
       "min": 0,
-      "max": 500
+      "max": 36
     },
     {
       "key": "dinedash",
       "order": "desc",
       "label": "Dine & Dash high score",
       "min": 0,
-      "max": 6
-    },
-    {
-      "key": "axemarks",
-      "order": "desc",
-      "label": "Axe Marks The Spot high score",
-      "min": 0,
-      "max": 25
+      "max": 600
     },
     {
       "key": "soccerpunch",
@@ -178,6 +157,12 @@
       "min": 0,
       "max": 2700
     },
-    {"key":"luckyducks","order":"desc","label":"Lucky Ducks high score","min":0,"max":9}
+    {
+      "key": "onpoint",
+      "order": "desc",
+      "label": "On Point high score",
+      "min": 0,
+      "max": 115
+    }
   ]
 }

@@ -286,6 +286,8 @@ export function mountTouchControls(handlers) {
     root.addEventListener("contextmenu", e => e.preventDefault());
 
     function goFullscreen() {
+        // Inside OpenGame the page owns fullscreen; ask it from this tap.
+        if (import.meta.env.VITE_RELEASE_PREVIEW === "1") { import("@opengamehq/sdk").then(({ og }) => og.fullscreen.request()); return; }
         const el = document.documentElement;
         const request = el.requestFullscreen || el.webkitRequestFullscreen;
         if (!request || document.fullscreenElement || document.webkitFullscreenElement) return;

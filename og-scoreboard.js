@@ -5,6 +5,7 @@
 import { og } from "@opengamehq/sdk";
 import { GAMES, GAME_IDS, applyRound, checkHandle, cleanHandle, emptyRecord, ticketsFor, totals } from "./stats.mjs";
 import { awardFor } from "./prizes.mjs";
+import { OG_BOARDS } from "./og-boards.mjs";
 import { walletOf, sumLedger, foldLog, spend, playArcade, pusherMove, LOG_SIZE } from "./wallet.mjs";
 
 const playerKey = "carnival-crackshot.player.v1";
@@ -15,13 +16,24 @@ const walletKey = handle => "carnival-crackshot.og-wallet.v1." + handle.toLowerC
 const read = (key, fallback) => { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage may be disabled */ } };
 
-// One board per booth, up to OpenGame's limit of 25. Must match "leaderboards" in opengame.json.
-// On Point is the 26th booth, so its scores stay on the player's own scorecard.
-export const OG_BOARDS = GAME_IDS.filter(id => id !== "onpoint");
+export { OG_BOARDS };
 
 const started = og.init();   // never rejects; outside OpenGame it resolves at once with the local stand-in
 
+// The game frame on OpenGame cannot open tabs, so outside links (Made By, credits) go through the page,
+// which shows the address and asks the player first. Outside OpenGame they open as usual.
+function routeLinks() {
+    document.addEventListener("click", e => {
+        if (!og.env?.connected) return;
+        const a = e.composedPath().find(el => el instanceof HTMLAnchorElement && /^https:/.test(el.href));
+        if (!a) return;
+        e.preventDefault();
+        og.openLink(a.href);
+    }, true);
+}
+
 export function createScoreboard() {
+    routeLinks();
     const saved = read(playerKey, null);
     let player = saved && checkHandle(saved.handle) === null ? saved : null;
     let records = player ? read(recordsKey(player.handle), {}) : {};
@@ -119,6 +131,18 @@ export function createScoreboard() {
             board = { games, overall: [], noOverall: true };
             boardAt = Date.now();
             return board;
+        },
+
+        /** The page's mute and pause both hold the game's sound until neither applies. Both start held under the poster. */
+        bindHost(audio) {
+            let muted = true, paused = true;
+            const apply = () => audio.hold(muted || paused);
+            apply();
+            started.then(() => {
+                og.audio.onHostMute(m => { muted = !!m; apply(); });
+                og.onPause(p => { paused = !!p; apply(); });
+                if (!og.env.connected) { muted = paused = false; apply(); }
+            });
         },
 
         /** Tell OpenGame the first playable frame is up. */
